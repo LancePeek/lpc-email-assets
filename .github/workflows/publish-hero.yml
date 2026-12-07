@@ -1,0 +1,29 @@
+name: Publish hero JPEG
+on:
+  push:
+    paths:
+      - 'email/reengage-v2-hero.jpg.b64'
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode JPEG, remove staging file, and commit
+        run: |
+          set -euo pipefail
+          if [ ! -f email/reengage-v2-hero.jpg.b64 ]; then
+            echo "No staging file; nothing to do"
+            exit 0
+          fi
+          mkdir -p email
+          base64 -d email/reengage-v2-hero.jpg.b64 > email/reengage-v2-hero.jpg
+          file email/reengage-v2-hero.jpg
+          rm email/reengage-v2-hero.jpg.b64
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add email/reengage-v2-hero.jpg email/reengage-v2-hero.jpg.b64
+          git commit -m "Publish reengage-v2-hero.jpg for LPC email hosting"
+          git push
